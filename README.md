@@ -123,7 +123,7 @@ Multi-Source-RAG-Student-Learning-Assistant/
     └── config.toml
 ```
 
-## 👨‍💻 Contributors
+## 👨‍💻 Developed
 
 - **Nenavath Sandeep** — [Sandeep1-prog](https://github.com/Sandeep1-prog)
 
