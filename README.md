@@ -1,6 +1,9 @@
 # 🎓 Multi-Source RAG Student Learning Assistant
 
-An interactive **Retrieval-Augmented Generation (RAG)** web application built with **FastAPI + HTML/CSS/JS** for asking grounded questions over **PDF documents, CSV datasets, and website content**—ready to run locally or deploy on **Vercel**.
+An interactive **Retrieval-Augmented Generation (RAG)** web application built with **FastAPI + HTML/CSS/JS** for asking grounded questions over **PDF documents, CSV datasets, and website content**—deployed on **Vercel**.
+
+🌐 **Live Demo:** https://ai-study-companion-dun.vercel.app/
+💻 **GitHub Repository:** https://github.com/Sandeep1-prog/ai-study-companion
 
 ## ✨ Features
 
