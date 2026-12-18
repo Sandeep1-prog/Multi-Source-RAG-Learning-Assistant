@@ -16,6 +16,28 @@ An interactive **Retrieval-Augmented Generation (RAG)** web application built wi
 - 📚 Source / page / row references
 - 📈 Knowledge-base and retrieval analytics
 
+## 🏗️ Architecture
+
+```text
+PDF / CSV / Website
+        ↓
+Document Extraction & Validation
+        ↓
+Overlapping Text Chunking
+        ↓
+BM25 Keyword + Term-Relevance Retrieval
+        ↓
+Context-Grounded Prompt
+        ↓
+Groq LLM
+        ↓
+Answer + Sources + Analytics
+```
+
+## 🧰 Tech Stack
+
+**FastAPI · Python · HTML/CSS/JS · Groq · PyPDF · BeautifulSoup4 · Vercel**
+
 ## 🚀 Run Locally
 
 ### 1. Install dependencies
@@ -64,7 +86,7 @@ Open `http://localhost:8000` in your browser.
 ## 📁 Project Structure
 
 ```text
-Multi-Source-RAG-Learning-Assistant-main/
+ai-study-companion/
 ├── api/
 │   └── index.py          # FastAPI backend (Vercel Serverless Function)
 ├── public/
@@ -73,6 +95,11 @@ Multi-Source-RAG-Learning-Assistant-main/
 │   └── app.js            # Frontend logic
 ├── vercel.json           # Vercel routing config
 ├── requirements.txt      # Lightweight Python dependencies
+├── .gitignore
 ├── README.md
 └── LICENSE
 ```
+
+## 👨‍💻 Developer
+
+- **Nenavath Sandeep** — [Sandeep1-prog](https://github.com/Sandeep1-prog)
