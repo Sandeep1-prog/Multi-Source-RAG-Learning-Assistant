@@ -155,7 +155,7 @@ buildBtn.addEventListener("click", async () => {
     const res = await fetch("/api/build", { method: "POST", body: formData });
     const data = await res.json();
     if (!res.ok || !data.ok) {
-      showBanner(data.message || "Build failed.", "error");
+      showBanner(data.message || data.detail || "Build failed.", "error");
       return;
     }
 
@@ -218,7 +218,7 @@ chatForm.addEventListener("submit", async (e) => {
     });
     const data = await res.json();
     if (!res.ok || !data.ok) {
-      appendMessage("error", data.message || "Question answering failed.");
+      appendMessage("error", data.message || data.detail || "Question answering failed.");
       return;
     }
 
