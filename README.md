@@ -1,54 +1,17 @@
 # 🎓 Multi-Source RAG Student Learning Assistant
 
-An interactive **Retrieval-Augmented Generation (RAG)** web application for asking grounded questions over **PDF documents, CSV datasets, and website content**.
-
-## 🌐 Deployment
-
-This version is prepared for **Streamlit Community Cloud** deployment.
-
-**Live Demo:** https://multi-source-rag-learning-assistant.streamlit.app/
-
-> Add `GROQ_API_KEY` as a Streamlit Secret. **Never commit an API key to GitHub.**
+An interactive **Retrieval-Augmented Generation (RAG)** web application built with **FastAPI + HTML/CSS/JS** for asking grounded questions over **PDF documents, CSV datasets, and website content**—ready to run locally or deploy on **Vercel**.
 
 ## ✨ Features
 
-- 📄 PDF knowledge-base ingestion
+- 📄 PDF knowledge-base ingestion (`pypdf`)
 - 📊 CSV row-level retrieval
-- 🌐 Website content ingestion
-- ✂️ Recursive text chunking with overlap
-- 🧠 HuggingFace `all-MiniLM-L6-v2` embeddings
-- 🗄️ ChromaDB vector search
-- 🤖 Groq-powered GPT-OSS 120B answer generation
-- 📚 Source/page/row references
+- 🌐 Website content ingestion (`beautifulsoup4`)
+- ✂️ Overlapping text chunking
+- 🔍 Lightweight BM25 keyword + term-relevance retrieval (no heavy ML binaries; fits Vercel's serverless size limit)
+- 🤖 Groq-powered LLM answer generation
+- 📚 Source / page / row references
 - 📈 Knowledge-base and retrieval analytics
-- 🖥️ Streamlit web interface
-- 🔐 Server-side API-key configuration through Streamlit Secrets
-
-## 🏗️ Architecture
-
-```text
-PDF / CSV / Website
-        ↓
-Document Loading & Validation
-        ↓
-Text Chunking
-        ↓
-HuggingFace Embeddings
-        ↓
-ChromaDB Vector Store
-        ↓
-Top-K Semantic Retrieval
-        ↓
-Context-Grounded Prompt
-        ↓
-Groq LLM
-        ↓
-Answer + Sources + Analytics
-```
-
-## 🧰 Tech Stack
-
-**Python · LangChain · ChromaDB · HuggingFace Embeddings · Groq · Streamlit · Pandas · PyPDF**
 
 ## 🚀 Run Locally
 
@@ -78,55 +41,35 @@ Optional model override:
 export GROQ_MODEL="openai/gpt-oss-120b"
 ```
 
-### 3. Start the app
+### 3. Start the web app
 
 ```bash
-streamlit run app.py
+uvicorn api.index:app --reload
 ```
 
-## ☁️ Deploy on Streamlit Community Cloud
+Open `http://localhost:8000` in your browser.
+
+## ▲ Deploy on Vercel
 
 1. Push this project to a GitHub repository.
-2. Open **Streamlit Community Cloud** and connect your GitHub account.
-3. Select the repository and branch.
-4. Set the main file to `app.py`.
-5. Deploy the application.
-6. Open **App settings → Secrets**.
-7. Add your secret in TOML format:
-
-```toml
-GROQ_API_KEY = "your_actual_groq_api_key"
-GROQ_MODEL = "openai/gpt-oss-120b"
-```
-
-8. Save the secrets and reboot/redeploy the app if requested.
-
-The API key stays server-side and is **not stored in GitHub**.
-
-## 🔐 Security
-
-- API credentials are read from environment variables or Streamlit Secrets.
-- No API key is stored in source code.
-- `.env`, `.streamlit/secrets.toml`, and common local secret files are excluded by `.gitignore`.
-- Never paste a real API key into `README.md`, notebooks, screenshots, or committed source files.
+2. Go to [Vercel](https://vercel.com), click **Add New → Project**, and import your repository.
+3. In **Environment Variables**, add:
+   - `GROQ_API_KEY` = `your_actual_groq_api_key`
+   - `GROQ_MODEL` = `openai/gpt-oss-120b` *(optional)*
+4. Click **Deploy**. Vercel will serve `public/` statically and route `/api/*` to `api/index.py`.
 
 ## 📁 Project Structure
 
 ```text
-Multi-Source-RAG-Student-Learning-Assistant/
-├── app.py
-├── requirements.txt
+Multi-Source-RAG-Learning-Assistant-main/
+├── api/
+│   └── index.py          # FastAPI backend (Vercel Serverless Function)
+├── public/
+│   ├── index.html        # Web UI
+│   ├── styles.css        # Styling
+│   └── app.js            # Frontend logic
+├── vercel.json           # Vercel routing config
+├── requirements.txt      # Lightweight Python dependencies
 ├── README.md
-├── LICENSE
-├── .gitignore
-└── .streamlit/
-    └── config.toml
+└── LICENSE
 ```
-
-## 👨‍💻 Developer
-
-- **Nenavath Sandeep** — [Sandeep1-prog](https://github.com/Sandeep1-prog)
-
-### Core Keywords
-
-**RAG · LangChain · LLM · Vector Database · ChromaDB · Semantic Search · HuggingFace · Groq · Streamlit · Generative AI · Python**

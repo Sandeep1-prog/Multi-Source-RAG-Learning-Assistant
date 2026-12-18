@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Intelligent Student Learning Assistant</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <span class="brand-icon">🎓</span>
+        <div>
+          <h2>Knowledge Base</h2>
+          <p class="muted">Multi-Source RAG</p>
+        </div>
+      </div>
+
+      <div class="control-group">
+        <label class="section-label">Knowledge Source</label>
+        <div class="radio-group" id="sourceTypeGroup">
+          <label class="radio-pill">
+            <input type="radio" name="sourceType" value="PDF" checked />
+            <span>📄 PDF</span>
+          </label>
+          <label class="radio-pill">
+            <input type="radio" name="sourceType" value="CSV" />
+            <span>📊 CSV</span>
+          </label>
+          <label class="radio-pill">
+            <input type="radio" name="sourceType" value="WEBSITE" />
+            <span>🌐 Website</span>
+          </label>
+        </div>
+      </div>
+
+      <div class="control-group" id="pdfInputGroup">
+        <label class="section-label" for="pdfInput">Upload PDF</label>
+        <input type="file" id="pdfInput" accept=".pdf" class="file-input" />
+      </div>
+
+      <div class="control-group hidden" id="csvInputGroup">
+        <label class="section-label" for="csvInput">Upload CSV</label>
+        <input type="file" id="csvInput" accept=".csv" class="file-input" />
+      </div>
+
+      <div class="control-group hidden" id="urlInputGroup">
+        <label class="section-label" for="websiteUrlInput">Website URL</label>
+        <input
+          type="url"
+          id="websiteUrlInput"
+          class="text-input"
+          placeholder="https://example.com"
+        />
+      </div>
+
+      <div class="button-stack">
+        <button id="buildBtn" class="btn btn-primary">🚀 Build Knowledge Base</button>
+        <button id="clearBtn" class="btn btn-secondary">🗑️ Clear Knowledge Base</button>
+      </div>
+
+      <div id="buildBanner" class="status-banner hidden"></div>
+
+      <div class="divider"></div>
+
+      <div class="status-card">
+        <h3>System Status</h3>
+        <div id="statusBadge" class="badge badge-info">Build a Knowledge Base to begin</div>
+        <div id="statusDetails" class="status-details hidden">
+          <div><span>Source:</span> <strong id="statusSource">-</strong></div>
+          <div><span>Chunks:</span> <strong id="statusChunks">0</strong></div>
+        </div>
+        <div id="apiKeyNotice" class="api-notice hidden"></div>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <header class="hero">
+        <h1>🎓 Intelligent Student Learning Assistant</h1>
+        <p class="subtitle">Multi-Source Retrieval-Augmented Generation (RAG) Web App</p>
+        <p class="description">
+          Build a searchable knowledge base from <strong>PDF documents, CSV datasets, or website URLs</strong>,
+          then ask grounded questions with source references.
+        </p>
+      </header>
+
+      <nav class="tabs" role="tablist">
+        <button class="tab active" data-tab="assistant">🤖 AI Assistant</button>
+        <button class="tab" data-tab="kb">📚 Knowledge Base</button>
+        <button class="tab" data-tab="analytics">📊 Analytics</button>
+      </nav>
+
+      <section id="tab-assistant" class="tab-panel active">
+        <div id="chatEmptyState" class="info-box">
+          Build a Knowledge Base from the sidebar first to start asking questions.
+        </div>
+
+        <div id="chatMessages" class="chat-messages"></div>
+
+        <form id="chatForm" class="chat-form">
+          <input
+            type="text"
+            id="questionInput"
+            class="chat-input"
+            placeholder="Ask something from your knowledge source..."
+            autocomplete="off"
+          />
+          <button type="submit" id="askBtn" class="btn btn-primary">Send</button>
+        </form>
+      </section>
+
+      <section id="tab-kb" class="tab-panel">
+        <h3>Knowledge Base Metrics</h3>
+        <div id="kbEmpty" class="info-box">No knowledge base has been built yet.</div>
+        <div id="kbTableWrap" class="table-wrap hidden">
+          <table>
+            <thead>
+              <tr><th>Metric</th><th>Value</th></tr>
+            </thead>
+            <tbody id="kbTableBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="tab-analytics" class="tab-panel">
+        <h3>RAG Analytics</h3>
+        <div id="analyticsEmpty" class="info-box">Ask a question to populate retrieval analytics.</div>
+        <div id="analyticsTableWrap" class="table-wrap hidden">
+          <table>
+            <thead>
+              <tr><th>Metric</th><th>Value</th></tr>
+            </thead>
+            <tbody id="analyticsTableBody"></tbody>
+          </table>
+          <p class="caption">
+            Retrieval relevance is a transparent heuristic based on the number of retrieved chunks;
+            it is not an LLM-calibrated confidence probability.
+          </p>
+        </div>
+      </section>
+
+      <footer class="footer">
+        FastAPI · BM25 Retrieval · Groq · Vercel-Ready Web App
+      </footer>
+    </main>
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+</html>

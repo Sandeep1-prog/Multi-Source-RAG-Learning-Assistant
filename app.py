@@ -1,7 +1,15 @@
 import io
 import os
+import sys
 import tempfile
 from urllib.parse import urlparse
+
+# ChromaDB requires sqlite3 >= 3.35.0; Streamlit Cloud's Linux image ships an older version.
+try:
+    __import__("pysqlite3")
+    sys.modules["sqlite3"] = sys.modules.pop("pysqlite3")
+except ImportError:
+    pass
 
 import pandas as pd
 import streamlit as st
