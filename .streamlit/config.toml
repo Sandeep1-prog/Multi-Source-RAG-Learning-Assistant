@@ -2,4 +2,4 @@
 headless = true
 
 [client]
-showErrorDetails = false
+showErrorDetails = true
