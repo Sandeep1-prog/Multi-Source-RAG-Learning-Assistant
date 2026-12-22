@@ -14,7 +14,9 @@ const urlInputGroup = document.getElementById("urlInputGroup");
 const pdfInput = document.getElementById("pdfInput");
 const csvInput = document.getElementById("csvInput");
 const websiteUrlInput = document.getElementById("websiteUrlInput");
+const languageSelect = document.getElementById("languageSelect");
 const buildBtn = document.getElementById("buildBtn");
+const sampleBtn = document.getElementById("sampleBtn");
 const clearBtn = document.getElementById("clearBtn");
 const buildBanner = document.getElementById("buildBanner");
 const statusBadge = document.getElementById("statusBadge");
@@ -24,10 +26,20 @@ const statusChunks = document.getElementById("statusChunks");
 const apiKeyNotice = document.getElementById("apiKeyNotice");
 
 const chatEmptyState = document.getElementById("chatEmptyState");
+const quickPrompts = document.getElementById("quickPrompts");
 const chatMessages = document.getElementById("chatMessages");
 const chatForm = document.getElementById("chatForm");
 const questionInput = document.getElementById("questionInput");
 const askBtn = document.getElementById("askBtn");
+
+const generatePlanBtn = document.getElementById("generatePlanBtn");
+const carePlanEmpty = document.getElementById("carePlanEmpty");
+const carePlanGrid = document.getElementById("carePlanGrid");
+const planSummary = document.getElementById("planSummary");
+const planMeds = document.getElementById("planMeds");
+const planRedFlags = document.getElementById("planRedFlags");
+const planFollowUp = document.getElementById("planFollowUp");
+const planQuestions = document.getElementById("planQuestions");
 
 const kbEmpty = document.getElementById("kbEmpty");
 const kbTableWrap = document.getElementById("kbTableWrap");
@@ -59,9 +71,22 @@ document.querySelectorAll(".tab").forEach((tabBtn) => {
   });
 });
 
+document.querySelectorAll(".chip").forEach((chip) => {
+  chip.addEventListener("click", () => {
+    questionInput.value = chip.dataset.q;
+    chatForm.dispatchEvent(new Event("submit"));
+  });
+});
+
 function showBanner(message, type) {
   buildBanner.textContent = message;
   buildBanner.className = `status-banner ${type}`;
+}
+
+function escapeHtml(text) {
+  const div = document.createElement("div");
+  div.textContent = text;
+  return div.innerHTML;
 }
 
 function renderTable(rows, emptyEl, wrapEl, bodyEl) {
@@ -78,25 +103,32 @@ function renderTable(rows, emptyEl, wrapEl, bodyEl) {
     .join("");
 }
 
-function escapeHtml(text) {
-  const div = document.createElement("div");
-  div.textContent = text;
-  return div.innerHTML;
+function renderList(el, items) {
+  el.innerHTML = "";
+  (items || []).forEach((item) => {
+    const li = document.createElement("li");
+    li.textContent = item;
+    el.appendChild(li);
+  });
 }
 
 function renderStatus() {
   if (state.chunks.length > 0) {
-    statusBadge.textContent = "Retriever Ready";
+    statusBadge.textContent = "Clinical Retriever Ready";
     statusBadge.className = "badge badge-success";
     statusDetails.classList.remove("hidden");
-    statusSource.textContent = state.sourceType;
+    statusSource.textContent = state.sourceName || state.sourceType;
     statusChunks.textContent = String(state.chunks.length);
     chatEmptyState.classList.add("hidden");
+    quickPrompts.classList.remove("hidden");
   } else {
-    statusBadge.textContent = "Build a Knowledge Base to begin";
+    statusBadge.textContent = "Load a clinical document to begin";
     statusBadge.className = "badge badge-info";
     statusDetails.classList.add("hidden");
     chatEmptyState.classList.remove("hidden");
+    quickPrompts.classList.add("hidden");
+    carePlanGrid.classList.add("hidden");
+    carePlanEmpty.classList.remove("hidden");
   }
   renderTable(state.metrics, kbEmpty, kbTableWrap, kbTableBody);
   renderTable(state.analytics, analyticsEmpty, analyticsTableWrap, analyticsTableBody);
@@ -111,7 +143,7 @@ function appendMessage(role, content, sources = []) {
     const details = document.createElement("details");
     details.className = "sources-details";
     const summary = document.createElement("summary");
-    summary.textContent = `📚 Sources (${sources.length})`;
+    summary.textContent = `📚 Clinical Sources (${sources.length})`;
     const ul = document.createElement("ul");
     sources.forEach((src) => {
       const li = document.createElement("li");
@@ -127,29 +159,10 @@ function appendMessage(role, content, sources = []) {
   chatMessages.scrollTop = chatMessages.scrollHeight;
 }
 
-buildBtn.addEventListener("click", async () => {
-  const formData = new FormData();
-  formData.append("source_type", state.sourceType);
-
-  if (state.sourceType === "PDF") {
-    if (!pdfInput.files[0]) {
-      showBanner("Please upload a PDF file.", "error");
-      return;
-    }
-    formData.append("file", pdfInput.files[0]);
-  } else if (state.sourceType === "CSV") {
-    if (!csvInput.files[0]) {
-      showBanner("Please upload a CSV file.", "error");
-      return;
-    }
-    formData.append("file", csvInput.files[0]);
-  } else {
-    formData.append("website_url", websiteUrlInput.value.trim());
-  }
-
-  buildBtn.disabled = true;
-  buildBtn.textContent = "Building...";
-  showBanner("Loading, chunking, and indexing source...", "success");
+async function runBuild(formData, triggerBtn, idleLabel) {
+  triggerBtn.disabled = true;
+  triggerBtn.textContent = "Indexing...";
+  showBanner("Loading, chunking, and indexing clinical source...", "success");
 
   try {
     const res = await fetch("/api/build", { method: "POST", body: formData });
@@ -159,6 +172,7 @@ buildBtn.addEventListener("click", async () => {
       return;
     }
 
+    state.sourceType = data.source_type;
     state.sourceName = data.source_name;
     state.documentsCount = data.documents_count;
     state.chunks = data.chunks;
@@ -166,15 +180,46 @@ buildBtn.addEventListener("click", async () => {
     state.analytics = [];
     state.chatHistory = [];
     chatMessages.innerHTML = "";
+    carePlanGrid.classList.add("hidden");
+    carePlanEmpty.classList.remove("hidden");
 
     showBanner(data.message, "success");
     renderStatus();
   } catch (err) {
     showBanner(`Request failed: ${err.message}`, "error");
   } finally {
-    buildBtn.disabled = false;
-    buildBtn.textContent = "🚀 Build Knowledge Base";
+    triggerBtn.disabled = false;
+    triggerBtn.textContent = idleLabel;
   }
+}
+
+buildBtn.addEventListener("click", async () => {
+  const formData = new FormData();
+  formData.append("source_type", state.sourceType);
+
+  if (state.sourceType === "PDF") {
+    if (!pdfInput.files[0]) {
+      showBanner("Please upload a clinical PDF file.", "error");
+      return;
+    }
+    formData.append("file", pdfInput.files[0]);
+  } else if (state.sourceType === "CSV") {
+    if (!csvInput.files[0]) {
+      showBanner("Please upload a lab/vitals CSV file.", "error");
+      return;
+    }
+    formData.append("file", csvInput.files[0]);
+  } else {
+    formData.append("website_url", websiteUrlInput.value.trim());
+  }
+
+  await runBuild(formData, buildBtn, "🚀 Build Clinical KB");
+});
+
+sampleBtn.addEventListener("click", async () => {
+  const formData = new FormData();
+  formData.append("source_type", "SAMPLE");
+  await runBuild(formData, sampleBtn, "📋 Load Sample Discharge PDF");
 });
 
 clearBtn.addEventListener("click", () => {
@@ -195,7 +240,7 @@ chatForm.addEventListener("submit", async (e) => {
   if (!question) return;
 
   if (state.chunks.length === 0) {
-    appendMessage("error", "Build the Knowledge Base first.");
+    appendMessage("error", "Build the Clinical Knowledge Base first.");
     return;
   }
 
@@ -214,6 +259,7 @@ chatForm.addEventListener("submit", async (e) => {
         source_type: state.sourceType,
         source_name: state.sourceName,
         documents_count: state.documentsCount,
+        language: languageSelect.value,
       }),
     });
     const data = await res.json();
@@ -223,13 +269,59 @@ chatForm.addEventListener("submit", async (e) => {
     }
 
     state.analytics = data.analytics || [];
-    appendMessage("assistant", data.answer, data.sources || []);
+    const role = data.guardrail_triggered ? "guardrail" : "assistant";
+    appendMessage(role, data.answer, data.sources || []);
     renderStatus();
   } catch (err) {
     appendMessage("error", `Request failed: ${err.message}`);
   } finally {
     askBtn.disabled = false;
     askBtn.textContent = "Send";
+  }
+});
+
+generatePlanBtn.addEventListener("click", async () => {
+  if (state.chunks.length === 0) {
+    carePlanEmpty.textContent = "Build a Clinical Knowledge Base from the sidebar first.";
+    carePlanEmpty.classList.remove("hidden");
+    return;
+  }
+
+  generatePlanBtn.disabled = true;
+  generatePlanBtn.textContent = "Generating...";
+
+  try {
+    const res = await fetch("/api/care-plan", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        chunks: state.chunks,
+        language: languageSelect.value,
+      }),
+    });
+    const data = await res.json();
+    if (!res.ok || !data.ok) {
+      carePlanEmpty.textContent = data.message || data.detail || "Care plan generation failed.";
+      carePlanEmpty.classList.remove("hidden");
+      carePlanGrid.classList.add("hidden");
+      return;
+    }
+
+    const plan = data.plan || {};
+    planSummary.textContent = plan.summary || "";
+    renderList(planMeds, plan.medications);
+    renderList(planRedFlags, plan.red_flags);
+    renderList(planFollowUp, plan.follow_up);
+    renderList(planQuestions, plan.doctor_questions);
+
+    carePlanEmpty.classList.add("hidden");
+    carePlanGrid.classList.remove("hidden");
+  } catch (err) {
+    carePlanEmpty.textContent = `Request failed: ${err.message}`;
+    carePlanEmpty.classList.remove("hidden");
+  } finally {
+    generatePlanBtn.disabled = false;
+    generatePlanBtn.textContent = "✨ Generate Care Plan";
   }
 });
 

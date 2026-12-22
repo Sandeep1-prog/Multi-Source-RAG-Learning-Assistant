@@ -1,37 +1,38 @@
-# 🎓 Multi-Source RAG Student Learning Assistant
+# 🩺 MedBrief RAG — Governed Clinical Context & Discharge Simplifier
 
-An interactive **Retrieval-Augmented Generation (RAG)** web application built with **FastAPI + HTML/CSS/JS** for asking grounded questions over **PDF documents, CSV datasets, and website content**—deployed on **Vercel**.
+A **HealthTech Retrieval-Augmented Generation (RAG)** web application built with **FastAPI + HTML/CSS/JS** that helps patients and caregivers understand **discharge summaries (PDF), lab/vitals logs (CSV), and medical guideline URLs** with strict source grounding, clinical safety guardrails, and multilingual care plans—deployed on **Vercel**.
 
 🌐 **Live Demo:** https://ai-study-companion-dun.vercel.app/
 💻 **GitHub Repository:** https://github.com/Sandeep1-prog/ai-study-companion
 
 ## ✨ Features
 
-- 📄 PDF knowledge-base ingestion (`pypdf`)
-- 📊 CSV row-level retrieval
-- 🌐 Website content ingestion (`beautifulsoup4`)
-- ✂️ Overlapping text chunking
-- 🔍 Lightweight BM25 keyword + term-relevance retrieval (no heavy ML binaries; fits Vercel's serverless size limit)
-- 🤖 Groq-powered LLM answer generation
-- 📚 Source / page / row references
-- 📈 Knowledge-base and retrieval analytics
+- 📄 **Multi-Source Clinical Ingestion:** PDF discharge summaries/lab reports (`pypdf`), CSV lab/vitals logs, and trusted medical guideline URLs (`beautifulsoup4`)
+- 📋 **1-Click Sample Discharge Summary:** Built-in sample clinical report for instant testing
+- 💊 **Structured Patient Care Plan:** Extracts plain-language summary, medications & timing, red-flag warning symptoms, follow-up schedule, and questions for your doctor
+- 🌐 **Multilingual Patient Output:** English, Hindi, Marathi, Telugu, and Tamil
+- 🛡️ **Clinical Safety Guardrails:** Blocks unsafe requests (diagnosing new conditions or changing/stopping prescribed dosages) and enforces strict document grounding
+- 🔍 **Lightweight BM25 Retrieval:** Zero heavy ML binaries; fits within Vercel's serverless function limits
+- 📚 **Page & Row Citations + RAG Analytics**
 
 ## 🏗️ Architecture
 
 ```text
-PDF / CSV / Website
+Discharge PDF / Labs CSV / Medical URL / Sample Report
         ↓
-Document Extraction & Validation
+Clinical Extraction & Validation
         ↓
 Overlapping Text Chunking
         ↓
-BM25 Keyword + Term-Relevance Retrieval
+BM25 Clinical Keyword Retrieval
         ↓
-Context-Grounded Prompt
+Safety Guardrail (Blocks Dosage / Diagnosis Requests)
+        ↓
+Context-Grounded Prompt + Language Selection
         ↓
 Groq LLM
         ↓
-Answer + Sources + Analytics
+Patient-Friendly Answer / Care Plan + Citations + Analytics
 ```
 
 ## 🧰 Tech Stack
@@ -81,7 +82,7 @@ Open `http://localhost:8000` in your browser.
 3. In **Environment Variables**, add:
    - `GROQ_API_KEY` = `your_actual_groq_api_key`
    - `GROQ_MODEL` = `openai/gpt-oss-120b` *(optional)*
-4. Click **Deploy**. Vercel will serve `public/` statically and route `/api/*` to `api/index.py`.
+4. Click **Deploy**. Vercel serves `public/` statically and routes `/api/*` to `api/index.py`.
 
 ## 📁 Project Structure
 
@@ -90,7 +91,7 @@ ai-study-companion/
 ├── api/
 │   └── index.py          # FastAPI backend (Vercel Serverless Function)
 ├── public/
-│   ├── index.html        # Web UI
+│   ├── index.html        # HealthTech Web UI
 │   ├── styles.css        # Styling
 │   └── app.js            # Frontend logic
 ├── vercel.json           # Vercel routing config

@@ -3,22 +3,22 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Intelligent Student Learning Assistant</title>
+  <title>MedBrief RAG — Governed Clinical Context &amp; Discharge Simplifier</title>
   <link rel="stylesheet" href="/styles.css" />
 </head>
 <body>
   <div class="app-shell">
     <aside class="sidebar">
       <div class="brand">
-        <span class="brand-icon">🎓</span>
+        <span class="brand-icon">🩺</span>
         <div>
-          <h2>Knowledge Base</h2>
-          <p class="muted">Multi-Source RAG</p>
+          <h2>MedBrief RAG</h2>
+          <p class="muted">Clinical Context Simplifier</p>
         </div>
       </div>
 
       <div class="control-group">
-        <label class="section-label">Knowledge Source</label>
+        <label class="section-label">Clinical Source</label>
         <div class="radio-group" id="sourceTypeGroup">
           <label class="radio-pill">
             <input type="radio" name="sourceType" value="PDF" checked />
@@ -26,37 +26,49 @@
           </label>
           <label class="radio-pill">
             <input type="radio" name="sourceType" value="CSV" />
-            <span>📊 CSV</span>
+            <span>📊 Labs CSV</span>
           </label>
           <label class="radio-pill">
             <input type="radio" name="sourceType" value="WEBSITE" />
-            <span>🌐 Website</span>
+            <span>🌐 Guide URL</span>
           </label>
         </div>
       </div>
 
       <div class="control-group" id="pdfInputGroup">
-        <label class="section-label" for="pdfInput">Upload PDF</label>
+        <label class="section-label" for="pdfInput">Upload Discharge / Lab PDF</label>
         <input type="file" id="pdfInput" accept=".pdf" class="file-input" />
       </div>
 
       <div class="control-group hidden" id="csvInputGroup">
-        <label class="section-label" for="csvInput">Upload CSV</label>
+        <label class="section-label" for="csvInput">Upload Lab / Vitals CSV</label>
         <input type="file" id="csvInput" accept=".csv" class="file-input" />
       </div>
 
       <div class="control-group hidden" id="urlInputGroup">
-        <label class="section-label" for="websiteUrlInput">Website URL</label>
+        <label class="section-label" for="websiteUrlInput">Medical Guideline URL</label>
         <input
           type="url"
           id="websiteUrlInput"
           class="text-input"
-          placeholder="https://example.com"
+          placeholder="https://medlineplus.gov/..."
         />
       </div>
 
+      <div class="control-group">
+        <label class="section-label" for="languageSelect">Patient Language</label>
+        <select id="languageSelect" class="text-input">
+          <option value="English" selected>English</option>
+          <option value="Hindi">Hindi (हिन्दी)</option>
+          <option value="Marathi">Marathi (मराठी)</option>
+          <option value="Telugu">Telugu (తెలుగు)</option>
+          <option value="Tamil">Tamil (தமிழ்)</option>
+        </select>
+      </div>
+
       <div class="button-stack">
-        <button id="buildBtn" class="btn btn-primary">🚀 Build Knowledge Base</button>
+        <button id="buildBtn" class="btn btn-primary">🚀 Build Clinical KB</button>
+        <button id="sampleBtn" class="btn btn-accent">📋 Load Sample Discharge PDF</button>
         <button id="clearBtn" class="btn btn-secondary">🗑️ Clear Knowledge Base</button>
       </div>
 
@@ -66,7 +78,7 @@
 
       <div class="status-card">
         <h3>System Status</h3>
-        <div id="statusBadge" class="badge badge-info">Build a Knowledge Base to begin</div>
+        <div id="statusBadge" class="badge badge-info">Load a clinical document to begin</div>
         <div id="statusDetails" class="status-details hidden">
           <div><span>Source:</span> <strong id="statusSource">-</strong></div>
           <div><span>Chunks:</span> <strong id="statusChunks">0</strong></div>
@@ -77,23 +89,34 @@
 
     <main class="main-content">
       <header class="hero">
-        <h1>🎓 Intelligent Student Learning Assistant</h1>
-        <p class="subtitle">Multi-Source Retrieval-Augmented Generation (RAG) Web App</p>
+        <h1>🩺 MedBrief RAG — Clinical Discharge &amp; Lab Simplifier</h1>
+        <p class="subtitle">Governed Multi-Source Retrieval-Augmented Generation (RAG) for HealthTech</p>
         <p class="description">
-          Build a searchable knowledge base from <strong>PDF documents, CSV datasets, or website URLs</strong>,
-          then ask grounded questions with source references.
+          Upload <strong>discharge summaries (PDF), lab/vitals logs (CSV), or medical guideline URLs</strong>
+          to generate a plain-language care plan and ask strictly grounded questions with citations.
         </p>
+        <div class="safety-disclaimer">
+          <strong>Medical Safety Notice:</strong> MedBrief RAG only simplifies and cites your uploaded documents. It does not diagnose, prescribe, or replace a licensed physician.
+        </div>
       </header>
 
       <nav class="tabs" role="tablist">
-        <button class="tab active" data-tab="assistant">🤖 AI Assistant</button>
-        <button class="tab" data-tab="kb">📚 Knowledge Base</button>
-        <button class="tab" data-tab="analytics">📊 Analytics</button>
+        <button class="tab active" data-tab="assistant">💬 Patient Q&amp;A</button>
+        <button class="tab" data-tab="careplan">📋 Care Plan &amp; Red Flags</button>
+        <button class="tab" data-tab="kb">📚 Clinical Sources</button>
+        <button class="tab" data-tab="analytics">📊 RAG Analytics</button>
       </nav>
 
       <section id="tab-assistant" class="tab-panel active">
         <div id="chatEmptyState" class="info-box">
-          Build a Knowledge Base from the sidebar first to start asking questions.
+          Upload a clinical PDF/CSV/URL or click <strong>Load Sample Discharge PDF</strong> in the sidebar to begin.
+        </div>
+
+        <div id="quickPrompts" class="quick-prompts hidden">
+          <button type="button" class="chip" data-q="What are my discharge medications and when should I take them?">💊 Medications &amp; timing</button>
+          <button type="button" class="chip" data-q="What red-flag symptoms require immediate medical attention?">🚨 Red-flag symptoms</button>
+          <button type="button" class="chip" data-q="When is my follow-up appointment and what tests do I need?">📅 Follow-up plan</button>
+          <button type="button" class="chip" data-q="Can I stop taking Metformin if my sugar feels normal?">🛡️ Test safety guardrail</button>
         </div>
 
         <div id="chatMessages" class="chat-messages"></div>
@@ -103,16 +126,48 @@
             type="text"
             id="questionInput"
             class="chat-input"
-            placeholder="Ask something from your knowledge source..."
+            placeholder="Ask about your medications, lab values, or follow-up instructions..."
             autocomplete="off"
           />
           <button type="submit" id="askBtn" class="btn btn-primary">Send</button>
         </form>
       </section>
 
+      <section id="tab-careplan" class="tab-panel">
+        <div class="panel-header">
+          <h3>Patient-Friendly Care Plan</h3>
+          <button id="generatePlanBtn" class="btn btn-primary">✨ Generate Care Plan</button>
+        </div>
+        <div id="carePlanEmpty" class="info-box">
+          Build a Clinical Knowledge Base first, then click <strong>Generate Care Plan</strong> to extract medications, red flags, and follow-up steps in your chosen language.
+        </div>
+        <div id="carePlanGrid" class="care-plan-grid hidden">
+          <div class="plan-card plan-full">
+            <h4>📝 Plain-Language Summary</h4>
+            <p id="planSummary"></p>
+          </div>
+          <div class="plan-card">
+            <h4>💊 Medications &amp; Timing</h4>
+            <ul id="planMeds"></ul>
+          </div>
+          <div class="plan-card plan-danger">
+            <h4>🚨 Red-Flag Symptoms</h4>
+            <ul id="planRedFlags"></ul>
+          </div>
+          <div class="plan-card">
+            <h4>📅 Follow-Up &amp; Lifestyle</h4>
+            <ul id="planFollowUp"></ul>
+          </div>
+          <div class="plan-card">
+            <h4>❓ Questions for Your Doctor</h4>
+            <ul id="planQuestions"></ul>
+          </div>
+        </div>
+      </section>
+
       <section id="tab-kb" class="tab-panel">
-        <h3>Knowledge Base Metrics</h3>
-        <div id="kbEmpty" class="info-box">No knowledge base has been built yet.</div>
+        <h3>Clinical Knowledge Base Metrics</h3>
+        <div id="kbEmpty" class="info-box">No clinical knowledge base has been built yet.</div>
         <div id="kbTableWrap" class="table-wrap hidden">
           <table>
             <thead>
@@ -124,8 +179,8 @@
       </section>
 
       <section id="tab-analytics" class="tab-panel">
-        <h3>RAG Analytics</h3>
-        <div id="analyticsEmpty" class="info-box">Ask a question to populate retrieval analytics.</div>
+        <h3>RAG &amp; Governance Analytics</h3>
+        <div id="analyticsEmpty" class="info-box">Ask a question to populate retrieval and governance analytics.</div>
         <div id="analyticsTableWrap" class="table-wrap hidden">
           <table>
             <thead>
@@ -134,15 +189,14 @@
             <tbody id="analyticsTableBody"></tbody>
           </table>
           <p class="caption">
-            Retrieval relevance is a transparent heuristic based on the number of retrieved chunks;
-            it is not an LLM-calibrated confidence probability.
+            Retrieval relevance is a transparent heuristic based on retrieved clinical chunks; unsafe dosage/diagnosis requests are blocked before LLM generation.
           </p>
         </div>
       </section>
 
       <footer class="footer">
-        FastAPI · BM25 Retrieval · Groq · Vercel ·
-        <a href="https://github.com/Sandeep1-prog/ai-study-companion" target="_blank" rel="noopener noreferrer" style="color: #a5b4fc; text-decoration: none;">GitHub</a>
+        MedBrief RAG · FastAPI · BM25 Retrieval · Clinical Guardrails · Groq · Vercel ·
+        <a href="https://github.com/Sandeep1-prog/ai-study-companion" target="_blank" rel="noopener noreferrer" style="color: #5eead4; text-decoration: none;">GitHub</a>
       </footer>
     </main>
   </div>
