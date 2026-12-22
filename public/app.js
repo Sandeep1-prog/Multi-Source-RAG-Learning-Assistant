@@ -1,11 +1,12 @@
 const state = {
+  kbId: "",
   sourceType: "PDF",
   sourceName: "",
   documentsCount: 0,
-  chunks: [],
+  chunksCount: 0,
+  retrievalMode: "",
   metrics: [],
   analytics: [],
-  chatHistory: [],
 };
 
 const pdfInputGroup = document.getElementById("pdfInputGroup");
@@ -23,6 +24,7 @@ const statusBadge = document.getElementById("statusBadge");
 const statusDetails = document.getElementById("statusDetails");
 const statusSource = document.getElementById("statusSource");
 const statusChunks = document.getElementById("statusChunks");
+const statusEngine = document.getElementById("statusEngine");
 const apiKeyNotice = document.getElementById("apiKeyNotice");
 
 const chatEmptyState = document.getElementById("chatEmptyState");
@@ -113,12 +115,13 @@ function renderList(el, items) {
 }
 
 function renderStatus() {
-  if (state.chunks.length > 0) {
-    statusBadge.textContent = "Clinical Retriever Ready";
+  if (state.kbId && state.chunksCount > 0) {
+    statusBadge.textContent = "Hybrid VectorDB Ready";
     statusBadge.className = "badge badge-success";
     statusDetails.classList.remove("hidden");
     statusSource.textContent = state.sourceName || state.sourceType;
-    statusChunks.textContent = String(state.chunks.length);
+    statusChunks.textContent = String(state.chunksCount);
+    statusEngine.textContent = state.retrievalMode || "Hybrid";
     chatEmptyState.classList.add("hidden");
     quickPrompts.classList.remove("hidden");
   } else {
@@ -143,15 +146,53 @@ function appendMessage(role, content, sources = []) {
     const details = document.createElement("details");
     details.className = "sources-details";
     const summary = document.createElement("summary");
-    summary.textContent = `📚 Clinical Sources (${sources.length})`;
-    const ul = document.createElement("ul");
-    sources.forEach((src) => {
-      const li = document.createElement("li");
-      li.textContent = src;
-      ul.appendChild(li);
+    summary.textContent = `📚 Retrieved Clinical Sources (${sources.length})`;
+    const listWrap = document.createElement("div");
+    listWrap.style.marginTop = "8px";
+
+    sources.forEach((src, idx) => {
+      const card = document.createElement("div");
+      card.className = "source-item";
+
+      if (typeof src === "string") {
+        card.textContent = src;
+      } else {
+        const header = document.createElement("div");
+        const title = document.createElement("strong");
+        title.textContent = `[Source ${idx + 1}] ${src.label}`;
+        header.appendChild(title);
+
+        const scoreParts = [];
+        if (src.dense_score !== null && src.dense_score !== undefined) {
+          scoreParts.push(`cos=${Number(src.dense_score).toFixed(3)}`);
+        }
+        if (src.bm25_score !== null && src.bm25_score !== undefined) {
+          scoreParts.push(`bm25=${Number(src.bm25_score).toFixed(2)}`);
+        }
+        if (src.rrf_score !== null && src.rrf_score !== undefined) {
+          scoreParts.push(`rrf=${Number(src.rrf_score).toFixed(4)}`);
+        }
+        if (scoreParts.length > 0) {
+          const badge = document.createElement("span");
+          badge.className = "source-scores";
+          badge.textContent = scoreParts.join(" · ");
+          header.appendChild(badge);
+        }
+        card.appendChild(header);
+
+        if (src.snippet) {
+          const snip = document.createElement("div");
+          snip.className = "source-snippet";
+          snip.textContent = src.snippet;
+          card.appendChild(snip);
+        }
+      }
+
+      listWrap.appendChild(card);
     });
+
     details.appendChild(summary);
-    details.appendChild(ul);
+    details.appendChild(listWrap);
     div.appendChild(details);
   }
 
@@ -161,8 +202,8 @@ function appendMessage(role, content, sources = []) {
 
 async function runBuild(formData, triggerBtn, idleLabel) {
   triggerBtn.disabled = true;
-  triggerBtn.textContent = "Indexing...";
-  showBanner("Loading, chunking, and indexing clinical source...", "success");
+  triggerBtn.textContent = "Indexing VectorDB...";
+  showBanner("Chunking, embedding with Hugging Face, and indexing into FAISS VectorDB...", "success");
 
   try {
     const res = await fetch("/api/build", { method: "POST", body: formData });
@@ -172,13 +213,14 @@ async function runBuild(formData, triggerBtn, idleLabel) {
       return;
     }
 
+    state.kbId = data.kb_id;
     state.sourceType = data.source_type;
     state.sourceName = data.source_name;
     state.documentsCount = data.documents_count;
-    state.chunks = data.chunks;
-    state.metrics = data.metrics;
+    state.chunksCount = data.chunks_count;
+    state.retrievalMode = data.retrieval_mode || "";
+    state.metrics = data.metrics || [];
     state.analytics = [];
-    state.chatHistory = [];
     chatMessages.innerHTML = "";
     carePlanGrid.classList.add("hidden");
     carePlanEmpty.classList.remove("hidden");
@@ -222,13 +264,23 @@ sampleBtn.addEventListener("click", async () => {
   await runBuild(formData, sampleBtn, "📋 Load Sample Discharge PDF");
 });
 
-clearBtn.addEventListener("click", () => {
+clearBtn.addEventListener("click", async () => {
+  if (state.kbId) {
+    try {
+      const formData = new FormData();
+      formData.append("kb_id", state.kbId);
+      await fetch("/api/clear", { method: "POST", body: formData });
+    } catch {
+      // Ignore cleanup errors
+    }
+  }
+  state.kbId = "";
   state.sourceName = "";
   state.documentsCount = 0;
-  state.chunks = [];
+  state.chunksCount = 0;
+  state.retrievalMode = "";
   state.metrics = [];
   state.analytics = [];
-  state.chatHistory = [];
   chatMessages.innerHTML = "";
   buildBanner.className = "status-banner hidden";
   renderStatus();
@@ -239,7 +291,7 @@ chatForm.addEventListener("submit", async (e) => {
   const question = questionInput.value.trim();
   if (!question) return;
 
-  if (state.chunks.length === 0) {
+  if (!state.kbId) {
     appendMessage("error", "Build the Clinical Knowledge Base first.");
     return;
   }
@@ -247,7 +299,7 @@ chatForm.addEventListener("submit", async (e) => {
   appendMessage("user", question);
   questionInput.value = "";
   askBtn.disabled = true;
-  askBtn.textContent = "Thinking...";
+  askBtn.textContent = "Searching...";
 
   try {
     const res = await fetch("/api/ask", {
@@ -255,10 +307,7 @@ chatForm.addEventListener("submit", async (e) => {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         question,
-        chunks: state.chunks,
-        source_type: state.sourceType,
-        source_name: state.sourceName,
-        documents_count: state.documentsCount,
+        kb_id: state.kbId,
         language: languageSelect.value,
       }),
     });
@@ -269,7 +318,9 @@ chatForm.addEventListener("submit", async (e) => {
     }
 
     state.analytics = data.analytics || [];
-    const role = data.guardrail_triggered ? "guardrail" : "assistant";
+    let role = "assistant";
+    if (data.guardrail_triggered) role = "guardrail";
+    else if (data.low_confidence) role = "low-confidence";
     appendMessage(role, data.answer, data.sources || []);
     renderStatus();
   } catch (err) {
@@ -281,7 +332,7 @@ chatForm.addEventListener("submit", async (e) => {
 });
 
 generatePlanBtn.addEventListener("click", async () => {
-  if (state.chunks.length === 0) {
+  if (!state.kbId) {
     carePlanEmpty.textContent = "Build a Clinical Knowledge Base from the sidebar first.";
     carePlanEmpty.classList.remove("hidden");
     return;
@@ -295,7 +346,7 @@ generatePlanBtn.addEventListener("click", async () => {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
-        chunks: state.chunks,
+        kb_id: state.kbId,
         language: languageSelect.value,
       }),
     });

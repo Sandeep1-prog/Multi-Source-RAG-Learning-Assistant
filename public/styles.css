@@ -410,6 +410,35 @@ body {
   padding-left: 18px;
 }
 
+.source-item {
+  margin-bottom: 8px;
+  padding: 6px 8px;
+  border-radius: 6px;
+  background: rgba(15, 23, 42, 0.55);
+  border: 1px solid var(--border);
+}
+
+.source-scores {
+  display: inline-block;
+  margin-left: 6px;
+  font-size: 0.76rem;
+  color: #5eead4;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+.source-snippet {
+  margin-top: 3px;
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+.msg-low-confidence {
+  align-self: flex-start;
+  background: var(--info-bg);
+  color: #bae6fd;
+  border: 1px solid rgba(56, 189, 248, 0.35);
+}
+
 .chat-form {
   display: flex;
   gap: 10px;

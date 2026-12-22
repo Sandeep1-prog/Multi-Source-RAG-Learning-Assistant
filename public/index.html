@@ -82,6 +82,7 @@
         <div id="statusDetails" class="status-details hidden">
           <div><span>Source:</span> <strong id="statusSource">-</strong></div>
           <div><span>Chunks:</span> <strong id="statusChunks">0</strong></div>
+          <div><span>Engine:</span> <strong id="statusEngine">-</strong></div>
         </div>
         <div id="apiKeyNotice" class="api-notice hidden"></div>
       </div>
@@ -90,7 +91,7 @@
     <main class="main-content">
       <header class="hero">
         <h1>🩺 MedBrief RAG — Clinical Discharge &amp; Lab Simplifier</h1>
-        <p class="subtitle">Governed Multi-Source Retrieval-Augmented Generation (RAG) for HealthTech</p>
+        <p class="subtitle">LangChain · FAISS VectorDB · Hugging Face Multilingual Embeddings · Hybrid BM25 (RRF)</p>
         <p class="description">
           Upload <strong>discharge summaries (PDF), lab/vitals logs (CSV), or medical guideline URLs</strong>
           to generate a plain-language care plan and ask strictly grounded questions with citations.
@@ -189,14 +190,13 @@
             <tbody id="analyticsTableBody"></tbody>
           </table>
           <p class="caption">
-            Retrieval relevance is a transparent heuristic based on retrieved clinical chunks; unsafe dosage/diagnosis requests are blocked before LLM generation.
+            Scores come directly from FAISS cosine similarity, Unicode-aware BM25, and Reciprocal Rank Fusion (RRF). Unsafe dosage/diagnosis requests are blocked by layered regex + multilingual LLM intent guardrails.
           </p>
         </div>
       </section>
 
       <footer class="footer">
-        MedBrief RAG · FastAPI · BM25 Retrieval · Clinical Guardrails · Groq · Vercel ·
-        <a href="https://github.com/Sandeep1-prog/ai-study-companion" target="_blank" rel="noopener noreferrer" style="color: #5eead4; text-decoration: none;">GitHub</a>
+        MedBrief RAG v2.0 · FastAPI · LangChain · FAISS · Hugging Face · BM25 Hybrid (RRF) · Groq
       </footer>
     </main>
   </div>
